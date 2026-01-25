@@ -1,0 +1,13 @@
+# macOS
+.DS_Store
+
+# Python
+__pycache__/
+*.py[cod]
+.mypy_cache/
+
+# Claude
+.claude/
+
+# Build
+*.alfredworkflow
