@@ -58,9 +58,28 @@
 				<key>runningsubtext</key>
 				<string>検索中...</string>
 				<key>script</key>
-				<string>python3 env.py "{query}"</string>
+				<string>source ~/.zshenv 2>/dev/null
+source ~/.zprofile 2>/dev/null
+/usr/bin/python3 &lt;&lt; 'PYEOF'
+import json, os, sys
+query = "{query}".upper()
+items = []
+for k, v in sorted(os.environ.items()):
+    if query and query not in k.upper():
+        continue
+    items.append({
+        "title": k,
+        "subtitle": v if len(v) &lt;= 80 else v[:77] + "...",
+        "arg": v,
+        "text": {"copy": v, "largetype": f"{k}={v}"},
+        "mods": {"cmd": {"subtitle": f"Copy: {k}", "arg": k}}
+    })
+if not items:
+    items.append({"title": "環境変数が見つかりません", "subtitle": f"検索: {query}", "valid": False})
+print(json.dumps({"items": items}, ensure_ascii=False))
+PYEOF</string>
 				<key>scriptargtype</key>
-				<integer>1</integer>
+				<integer>0</integer>
 				<key>scriptfile</key>
 				<string></string>
 				<key>subtext</key>
@@ -68,7 +87,7 @@
 				<key>title</key>
 				<string>Environment Variables</string>
 				<key>type</key>
-				<integer>0</integer>
+				<integer>5</integer>
 				<key>withspace</key>
 				<true/>
 			</dict>
@@ -121,7 +140,7 @@
 		</dict>
 	</dict>
 	<key>version</key>
-	<string>1.0.0</string>
+	<string>1.0.1</string>
 	<key>webaddress</key>
 	<string></string>
 </dict>

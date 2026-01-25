@@ -9,9 +9,9 @@ Alfredで環境変数を検索・コピーするworkflow。
 ### 開発者向け
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/alfred-env.git
+git clone https://github.com/hirshim/alfred-env.git
 cd alfred-env
-zip -r alfred-env.alfredworkflow info.plist env.py
+zip -r alfred-env.alfredworkflow info.plist
 open alfred-env.alfredworkflow
 ```
 
@@ -28,8 +28,8 @@ open alfred-env.alfredworkflow
 ## リリース方法
 
 ```bash
-git tag v1.0.0
-git push origin v1.0.0
+git tag v1.0.1
+git push origin v1.0.1
 ```
 
 GitHub Actionsが自動で`.alfredworkflow`を作成してリリースに添付。
@@ -37,6 +37,7 @@ GitHub Actionsが自動で`.alfredworkflow`を作成してリリースに添付�
 ## 動作要件
 
 - Alfred 5 (Powerpack)
+- macOS (zsh)
 - Python 3
 
 ## ライセンス
