@@ -20,7 +20,7 @@ jobs:
           sed -i '/<key>version<\/key>/{n;s/<string>.*<\/string>/<string>'"${VERSION}"'<\/string>/}' info.plist
 
       - name: Build workflow
-        run: zip -r alfred-env.alfredworkflow info.plist
+        run: zip -r alfred-env.alfredworkflow info.plist icon.png
 
       - name: Create Release
         uses: softprops/action-gh-release@v1

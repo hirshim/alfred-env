@@ -21,6 +21,19 @@
 				<string></string>
 			</dict>
 		</array>
+		<key>script-filter-km-uid</key>
+		<array>
+			<dict>
+				<key>destinationuid</key>
+				<string>copy-uid</string>
+				<key>modifiers</key>
+				<integer>0</integer>
+				<key>modifiersubtext</key>
+				<string></string>
+				<key>vitowards</key>
+				<string></string>
+			</dict>
+		</array>
 	</dict>
 	<key>createdby</key>
 	<string></string>
@@ -29,7 +42,7 @@
 	<key>disabled</key>
 	<false/>
 	<key>name</key>
-	<string>Environment Variables</string>
+	<string>alfred-env</string>
 	<key>objects</key>
 	<array>
 		<dict>
@@ -63,11 +76,9 @@ source ~/.zprofile 2>/dev/null
 source ~/.zshrc 2>/dev/null
 export ALFRED_QUERY="$1"
 /usr/bin/python3 &lt;&lt; 'PYEOF'
-import json, os, subprocess
+import json, os
 query = os.environ.get('ALFRED_QUERY', '').upper()
 items = []
-
-# 環境変数
 for k, v in sorted(os.environ.items()):
     if query and query not in k.upper():
         continue
@@ -78,39 +89,8 @@ for k, v in sorted(os.environ.items()):
         "text": {"copy": v, "largetype": f"{k}={v}"},
         "mods": {"cmd": {"subtitle": f"Copy: {k}", "arg": k}}
     })
-
-# Keyboard Maestro変数
-try:
-    result = subprocess.run(
-        ['osascript', '-e', 'tell application "Keyboard Maestro Engine" to get name of variables'],
-        capture_output=True, text=True, timeout=2
-    )
-    if result.returncode == 0 and result.stdout.strip():
-        km_vars = [v.strip() for v in result.stdout.strip().split(',')]
-        for name in sorted(km_vars):
-            title = f"[KM] {name}"
-            if query and query not in title.upper():
-                continue
-            escaped_name = name.replace('\\', '\\\\').replace('"', '\\"')
-            val_result = subprocess.run(
-                ['osascript', '-e', f'tell application "Keyboard Maestro Engine" to getvariable "{escaped_name}"'],
-                capture_output=True, text=True, timeout=1
-            )
-            val = val_result.stdout.strip() if val_result.returncode == 0 else ''
-            items.append({
-                "title": f"[KM] {name}",
-                "subtitle": val if len(val) &lt;= 80 else val[:77] + "...",
-                "arg": val,
-                "text": {"copy": val, "largetype": f"{name}={val}"},
-                "mods": {"cmd": {"subtitle": f"Copy: {name}", "arg": name}}
-            })
-    elif result.stderr:
-        items.append({"title": "[KM] Error", "subtitle": result.stderr[:80], "valid": False})
-except Exception as e:
-    items.append({"title": "[KM] Exception", "subtitle": str(e)[:80], "valid": False})
-
 if not items:
-    items.append({"title": "変数が見つかりません", "subtitle": f"検索: {query}", "valid": False})
+    items.append({"title": "環境変数が見つかりません", "subtitle": f"検索: {query}", "valid": False})
 print(json.dumps({"items": items}, ensure_ascii=False))
 PYEOF</string>
 				<key>scriptargtype</key>
@@ -118,9 +98,9 @@ PYEOF</string>
 				<key>scriptfile</key>
 				<string></string>
 				<key>subtext</key>
-				<string>環境変数・KM変数を検索</string>
+				<string>環境変数を検索</string>
 				<key>title</key>
-				<string>Environment Variables</string>
+				<string>env</string>
 				<key>type</key>
 				<integer>5</integer>
 				<key>withspace</key>
@@ -130,6 +110,88 @@ PYEOF</string>
 			<string>alfred.workflow.input.scriptfilter</string>
 			<key>uid</key>
 			<string>script-filter-uid</string>
+			<key>version</key>
+			<integer>3</integer>
+		</dict>
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>alfredfiltersresults</key>
+				<false/>
+				<key>alfredfiltersresultsmatchmode</key>
+				<integer>0</integer>
+				<key>argumenttrimmode</key>
+				<integer>0</integer>
+				<key>argumenttype</key>
+				<integer>1</integer>
+				<key>escaping</key>
+				<integer>102</integer>
+				<key>keyword</key>
+				<string>envkm</string>
+				<key>queuedelaycustom</key>
+				<integer>3</integer>
+				<key>queuedelayimmediatelyalinitially</key>
+				<true/>
+				<key>queuedelaymode</key>
+				<integer>0</integer>
+				<key>queuemode</key>
+				<integer>1</integer>
+				<key>runningsubtext</key>
+				<string>KM変数を取得中...</string>
+				<key>script</key>
+				<string>export ALFRED_QUERY="$1"
+/usr/bin/python3 &lt;&lt; 'PYEOF'
+import json, os, subprocess
+query = os.environ.get('ALFRED_QUERY', '').upper()
+items = []
+try:
+    result = subprocess.run(
+        ['osascript', '-e', 'tell application "Keyboard Maestro Engine" to get name of variables'],
+        capture_output=True, text=True, timeout=5
+    )
+    if result.returncode == 0 and result.stdout.strip():
+        km_vars = [v.strip() for v in result.stdout.strip().split(',')]
+        for name in sorted(km_vars):
+            if query and query not in name.upper():
+                continue
+            escaped_name = name.replace('\\', '\\\\').replace('"', '\\"')
+            val_result = subprocess.run(
+                ['osascript', '-e', f'tell application "Keyboard Maestro Engine" to getvariable "{escaped_name}"'],
+                capture_output=True, text=True, timeout=2
+            )
+            val = val_result.stdout.strip() if val_result.returncode == 0 else ''
+            items.append({
+                "title": name,
+                "subtitle": val if len(val) &lt;= 80 else val[:77] + "...",
+                "arg": val,
+                "text": {"copy": val, "largetype": f"{name}={val}"},
+                "mods": {"cmd": {"subtitle": f"Copy: {name}", "arg": name}}
+            })
+    elif result.stderr:
+        items.append({"title": "Error", "subtitle": result.stderr[:80], "valid": False})
+except Exception as e:
+    items.append({"title": "Exception", "subtitle": str(e)[:80], "valid": False})
+if not items:
+    items.append({"title": "KM変数が見つかりません", "subtitle": f"検索: {query}", "valid": False})
+print(json.dumps({"items": items}, ensure_ascii=False))
+PYEOF</string>
+				<key>scriptargtype</key>
+				<integer>1</integer>
+				<key>scriptfile</key>
+				<string></string>
+				<key>subtext</key>
+				<string>Keyboard Maestro変数を検索</string>
+				<key>title</key>
+				<string>envkm</string>
+				<key>type</key>
+				<integer>5</integer>
+				<key>withspace</key>
+				<true/>
+			</dict>
+			<key>type</key>
+			<string>alfred.workflow.input.scriptfilter</string>
+			<key>uid</key>
+			<string>script-filter-km-uid</string>
 			<key>version</key>
 			<integer>3</integer>
 		</dict>
@@ -152,13 +214,13 @@ PYEOF</string>
 	<key>readme</key>
 	<string>## 使い方
 
-- `env` - 全変数を表示（環境変数 + Keyboard Maestro）
-- `env PATH` - PATH変数を検索
+- `env` - 環境変数を表示
+- `env PATH` - 環境変数を検索
+- `envkm` - Keyboard Maestro変数を表示
+- `envkm name` - KM変数を検索
 - Enter - 値をクリップボードにコピー
 - Cmd+Enter - 変数名をコピー
-- Cmd+L - Large Typeで表示
-
-Keyboard Maestro変数は [KM] プレフィックス付きで表示されます。</string>
+- Cmd+L - Large Typeで表示</string>
 	<key>uidata</key>
 	<dict>
 		<key>script-filter-uid</key>
@@ -168,12 +230,19 @@ Keyboard Maestro変数は [KM] プレフィックス付きで表示されます�
 			<key>ypos</key>
 			<integer>100</integer>
 		</dict>
+		<key>script-filter-km-uid</key>
+		<dict>
+			<key>xpos</key>
+			<integer>100</integer>
+			<key>ypos</key>
+			<integer>220</integer>
+		</dict>
 		<key>copy-uid</key>
 		<dict>
 			<key>xpos</key>
 			<integer>350</integer>
 			<key>ypos</key>
-			<integer>100</integer>
+			<integer>160</integer>
 		</dict>
 	</dict>
 	<key>version</key>

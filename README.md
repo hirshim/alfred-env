@@ -19,8 +19,10 @@ open alfred-env.alfredworkflow
 
 | 入力 | 動作 |
 |------|------|
-| `env` | 全変数を表示（環境変数 + Keyboard Maestro） |
-| `env PATH` | PATHを含む変数を検索 |
+| `env` | 環境変数を表示 |
+| `env PATH` | 環境変数を検索 |
+| `envkm` | Keyboard Maestro変数を表示 |
+| `envkm name` | KM変数を検索 |
 | Enter | 値をクリップボードにコピー |
 | Cmd+Enter | 変数名をコピー |
 | Cmd+L | Large Typeで全文表示 |
@@ -36,12 +38,12 @@ GitHub Actionsが自動で`.alfredworkflow`を作成してリリースに添付�
 
 ## 対応する変数
 
-| 種類                   | 表示           |
-|------------------------|----------------|
-| シェル環境変数         | 変数名のみ     |
-| Keyboard Maestro変数   | `[KM] 変数名`  |
+| キーワード | 対象                   |
+|------------|------------------------|
+| `env`      | シェル環境変数         |
+| `envkm`    | Keyboard Maestro変数   |
 
-Keyboard Maestroが起動していない場合、KM変数は表示されません。
+`envkm`はKeyboard Maestroが起動している必要があります。
 
 ## 動作要件
 
