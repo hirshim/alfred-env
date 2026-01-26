@@ -17,10 +17,11 @@ Alfredで環境変数を参照・検索するworkflow。
 - **言語**: /bin/zsh + Python 3（info.plist内に埋め込み）
 - **出力形式**: Alfred Script Filter JSON
 - **環境変数取得**: `~/.zshenv`、`~/.zprofile`、`~/.zshrc` を読み込んでから `os.environ` を使用
+- **Keyboard Maestro変数**: AppleScript経由で `Keyboard Maestro Engine` から取得（オプション）
 
 ## ファイル構成
 
-```
+```text
 alfred-env/
 ├── info.plist                      # Alfred workflow設定（スクリプト埋め込み）
 └── .github/
@@ -45,12 +46,33 @@ source ~/.zshenv 2>/dev/null
 source ~/.zprofile 2>/dev/null
 source ~/.zshrc 2>/dev/null
 export ALFRED_QUERY="PATH"  # 検索クエリ（空文字で全件）
-python3 -c '
-import json, os
+python3 << 'EOF'
+import json, os, subprocess
 query = os.environ.get("ALFRED_QUERY", "").upper()
-items = [{"title": k, "subtitle": v[:80]} for k, v in sorted(os.environ.items()) if not query or query in k.upper()]
+items = []
+
+# 環境変数
+for k, v in sorted(os.environ.items())[:5]:
+    if query and query not in k.upper():
+        continue
+    items.append({"title": k, "subtitle": v[:80]})
+
+# Keyboard Maestro変数（オプション）
+try:
+    result = subprocess.run(
+        ["osascript", "-e", 'tell application "Keyboard Maestro Engine" to get name of variables'],
+        capture_output=True, text=True, timeout=2
+    )
+    if result.returncode == 0 and result.stdout.strip():
+        for name in [v.strip() for v in result.stdout.strip().split(",")][:3]:
+            if query and query not in name.upper():
+                continue
+            items.append({"title": f"[KM] {name}", "subtitle": "(KM variable)"})
+except Exception:
+    pass
+
 if not items:
-    items.append({"title": "環境変数が見つかりません", "subtitle": f"検索: {query}", "valid": False})
-print(json.dumps({"items": items[:5]}, indent=2, ensure_ascii=False))
-'
+    items.append({"title": "変数が見つかりません", "subtitle": f"検索: {query}", "valid": False})
+print(json.dumps({"items": items}, indent=2, ensure_ascii=False))
+EOF
 ```

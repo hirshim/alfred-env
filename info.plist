@@ -25,7 +25,7 @@
 	<key>createdby</key>
 	<string></string>
 	<key>description</key>
-	<string>環境変数を検索・コピー</string>
+	<string>環境変数・Keyboard Maestro変数を検索・コピー</string>
 	<key>disabled</key>
 	<false/>
 	<key>name</key>
@@ -63,9 +63,11 @@ source ~/.zprofile 2>/dev/null
 source ~/.zshrc 2>/dev/null
 export ALFRED_QUERY="$1"
 /usr/bin/python3 &lt;&lt; 'PYEOF'
-import json, os, sys
+import json, os, subprocess
 query = os.environ.get('ALFRED_QUERY', '').upper()
 items = []
+
+# 環境変数
 for k, v in sorted(os.environ.items()):
     if query and query not in k.upper():
         continue
@@ -76,8 +78,36 @@ for k, v in sorted(os.environ.items()):
         "text": {"copy": v, "largetype": f"{k}={v}"},
         "mods": {"cmd": {"subtitle": f"Copy: {k}", "arg": k}}
     })
+
+# Keyboard Maestro変数
+try:
+    result = subprocess.run(
+        ['osascript', '-e', 'tell application "Keyboard Maestro Engine" to get name of variables'],
+        capture_output=True, text=True, timeout=2
+    )
+    if result.returncode == 0 and result.stdout.strip():
+        km_vars = [v.strip() for v in result.stdout.strip().split(',')]
+        for name in sorted(km_vars):
+            if query and query not in name.upper():
+                continue
+            escaped_name = name.replace('\\', '\\\\').replace('"', '\\"')
+            val_result = subprocess.run(
+                ['osascript', '-e', f'tell application "Keyboard Maestro Engine" to getvariable "{escaped_name}"'],
+                capture_output=True, text=True, timeout=1
+            )
+            val = val_result.stdout.strip() if val_result.returncode == 0 else ''
+            items.append({
+                "title": f"[KM] {name}",
+                "subtitle": val if len(val) &lt;= 80 else val[:77] + "...",
+                "arg": val,
+                "text": {"copy": val, "largetype": f"{name}={val}"},
+                "mods": {"cmd": {"subtitle": f"Copy: {name}", "arg": name}}
+            })
+except Exception:
+    pass
+
 if not items:
-    items.append({"title": "環境変数が見つかりません", "subtitle": f"検索: {query}", "valid": False})
+    items.append({"title": "変数が見つかりません", "subtitle": f"検索: {query}", "valid": False})
 print(json.dumps({"items": items}, ensure_ascii=False))
 PYEOF</string>
 				<key>scriptargtype</key>
@@ -85,7 +115,7 @@ PYEOF</string>
 				<key>scriptfile</key>
 				<string></string>
 				<key>subtext</key>
-				<string>環境変数を検索</string>
+				<string>環境変数・KM変数を検索</string>
 				<key>title</key>
 				<string>Environment Variables</string>
 				<key>type</key>
@@ -119,11 +149,13 @@ PYEOF</string>
 	<key>readme</key>
 	<string>## 使い方
 
-- `env` - 全環境変数を表示
-- `env PATH` - PATH環境変数を検索
+- `env` - 全変数を表示（環境変数 + Keyboard Maestro）
+- `env PATH` - PATH変数を検索
 - Enter - 値をクリップボードにコピー
 - Cmd+Enter - 変数名をコピー
-- Cmd+L - Large Typeで表示</string>
+- Cmd+L - Large Typeで表示
+
+Keyboard Maestro変数は [KM] プレフィックス付きで表示されます。</string>
 	<key>uidata</key>
 	<dict>
 		<key>script-filter-uid</key>
