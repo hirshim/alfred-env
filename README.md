@@ -28,8 +28,8 @@ open alfred-env.alfredworkflow
 ## リリース方法
 
 ```bash
-git tag v1.0.1
-git push origin v1.0.1
+git tag vX.Y.Z
+git push origin vX.Y.Z
 ```
 
 GitHub Actionsが自動で`.alfredworkflow`を作成してリリースに添付。

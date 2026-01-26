@@ -60,9 +60,11 @@
 				<key>script</key>
 				<string>source ~/.zshenv 2>/dev/null
 source ~/.zprofile 2>/dev/null
+source ~/.zshrc 2>/dev/null
+export ALFRED_QUERY="$1"
 /usr/bin/python3 &lt;&lt; 'PYEOF'
 import json, os, sys
-query = "{query}".upper()
+query = os.environ.get('ALFRED_QUERY', '').upper()
 items = []
 for k, v in sorted(os.environ.items()):
     if query and query not in k.upper():
@@ -79,7 +81,7 @@ if not items:
 print(json.dumps({"items": items}, ensure_ascii=False))
 PYEOF</string>
 				<key>scriptargtype</key>
-				<integer>0</integer>
+				<integer>1</integer>
 				<key>scriptfile</key>
 				<string></string>
 				<key>subtext</key>

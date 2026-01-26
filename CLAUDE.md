@@ -16,20 +16,38 @@ Alfredで環境変数を参照・検索するworkflow。
 
 - **言語**: /bin/zsh + Python 3（info.plist内に埋め込み）
 - **出力形式**: Alfred Script Filter JSON
-- **環境変数取得**: `~/.zshenv` と `~/.zprofile` を読み込んでから `os.environ` を使用
+- **環境変数取得**: `~/.zshenv`、`~/.zprofile`、`~/.zshrc` を読み込んでから `os.environ` を使用
 
 ## ファイル構成
 
 ```
 alfred-env/
-├── info.plist          # Alfred workflow設定（スクリプト埋め込み）
-└── icon.png            # アイコン（オプション）
+└── info.plist          # Alfred workflow設定（スクリプト埋め込み）
 ```
 
 ## 実装要件
 
-- シェルの環境変数を読み込むため `source ~/.zshenv` と `source ~/.zprofile` を実行
+- シェルの環境変数を読み込むため `source ~/.zshenv`、`source ~/.zprofile`、`source ~/.zshrc` を実行
 - `os.environ` を使用して環境変数を取得
 - 引数がない場合は全環境変数を表示
 - 引数がある場合は環境変数名で大文字小文字を無視してフィルタリング
 - 選択時に値をクリップボードにコピー（arg経由）
+
+## 動作確認
+
+Alfredなしでターミナルから確認可能:
+
+```bash
+source ~/.zshenv 2>/dev/null
+source ~/.zprofile 2>/dev/null
+source ~/.zshrc 2>/dev/null
+export ALFRED_QUERY="PATH"  # 検索クエリ（空文字で全件）
+python3 -c '
+import json, os
+query = os.environ.get("ALFRED_QUERY", "").upper()
+items = [{"title": k, "subtitle": v[:80]} for k, v in sorted(os.environ.items()) if not query or query in k.upper()]
+if not items:
+    items.append({"title": "環境変数が見つかりません", "subtitle": f"検索: {query}", "valid": False})
+print(json.dumps({"items": items[:5]}, indent=2, ensure_ascii=False))
+'
+```
