@@ -22,7 +22,10 @@ Alfredで環境変数を参照・検索するworkflow。
 
 ```
 alfred-env/
-└── info.plist          # Alfred workflow設定（スクリプト埋め込み）
+├── info.plist                      # Alfred workflow設定（スクリプト埋め込み）
+└── .github/
+    ├── workflows/release.yml       # 自動リリース（タグからバージョン同期）
+    └── dependabot.yml              # GitHub Actions自動更新
 ```
 
 ## 実装要件

@@ -32,7 +32,7 @@ git tag vX.Y.Z
 git push origin vX.Y.Z
 ```
 
-GitHub Actionsが自動で`.alfredworkflow`を作成してリリースに添付。
+GitHub Actionsが自動で`.alfredworkflow`を作成してリリースに添付（バージョンはタグから自動設定）。
 
 ## 動作要件
 
