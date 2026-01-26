@@ -88,7 +88,8 @@ try:
     if result.returncode == 0 and result.stdout.strip():
         km_vars = [v.strip() for v in result.stdout.strip().split(',')]
         for name in sorted(km_vars):
-            if query and query not in name.upper():
+            title = f"[KM] {name}"
+            if query and query not in title.upper():
                 continue
             escaped_name = name.replace('\\', '\\\\').replace('"', '\\"')
             val_result = subprocess.run(
@@ -103,8 +104,10 @@ try:
                 "text": {"copy": val, "largetype": f"{name}={val}"},
                 "mods": {"cmd": {"subtitle": f"Copy: {name}", "arg": name}}
             })
-except Exception:
-    pass
+    elif result.stderr:
+        items.append({"title": "[KM] Error", "subtitle": result.stderr[:80], "valid": False})
+except Exception as e:
+    items.append({"title": "[KM] Exception", "subtitle": str(e)[:80], "valid": False})
 
 if not items:
     items.append({"title": "変数が見つかりません", "subtitle": f"検索: {query}", "valid": False})
